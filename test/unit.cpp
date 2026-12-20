@@ -38,6 +38,11 @@ int main() {
       p.hero(8, "Alice", true); CHECK(!p.foe(1, 0)); CHECK(p.event(3000, 1, 99, 5, false) == Kind::Ignored); }
     { SpellGuess c; CHECK(c.mainStat() == 2); for (int i = 0; i < 3; i++) c.cast(i, "Mage_RayOfSpark", true); CHECK(c.mainStat() == 3);
       c.cast(9, "Warrior_BattleShoutStatus", true); CHECK(c.mainStat() == 3); }                   // a friend's buff is not my class
+    { SpellGuess z; std::vector<Labelled> o;                        // buffs end with the zone, and stacked heals keep their name
+      for (int i = 0; i < 40; i++) { uint64_t b = 1000 + i * 4000; int a = z.status(b - 500, "Mace_Benediction_Status", 1, true);
+        z.cast(b, "Priest_Prayer_Life", true); z.hit({b + 130, 1, 200, false, false, true, 9}); z.hit({b + 900, 1, 40.0 * (1 + i % 5), false, false, true, 9}); z.statusEnd(a, b + 900); z.flush(b + 3000, o); }
+      int ben = 0, life = 0; for (auto& x : o) { ben += x.label == "Benediction"; life += x.label == "Prayer: Life"; } CHECK(ben == 40 && life == 40);
+      z.status(400000, "Sword_Craft_Passive_Status", 1, true); z.newZone(); z.hit({500000, 1, 15, false, false, true, 9}); o.clear(); z.flush(510000, o); CHECK(o.size() == 1 && o[0].label == "Unknown"); }
     // A scripted rotation with known answers: two spells close together, plus a buff that adds a hit to every swing.
     SpellGuess g; std::vector<Labelled> out; int aura = g.status(900, "Priest_Talent_PurgingStrikes_Status", 1, true); CHECK(aura > 0);
     CHECK(std::string(spellLabel("Sword_Craft_Skill1")) == "Conquer"); CHECK(!spellLabel("Nope"));

@@ -171,6 +171,7 @@ static void readHeroes(uint64_t now) {
         bool me = pl && num(pl, H.isMe);
         g_tr.hero(uid, name, me);
         if (me && uid && !name.empty()) {
+            if (g_myHero != o) g_guess.newZone();
             if (g_myHero != o) csv(now, "me,%lld,%s", (long long)uid, clean(name).c_str());
             g_myHero = o; h_obj[j] = nullptr;
         } else if (num(o, H.removed) || (pl && uid && !name.empty() && now - h_at[j] > 5000) || now - h_at[j] > 60000) {

@@ -37,6 +37,8 @@ public:
         for (int w = 0; w < 2; w++) { votes[w].clear(); since[w] = 0; known[w] = false; scale[w] = 0; }
     }
     int mainStat() const { return main; }
+    // A new zone starts with fresh buffs, and the game does not always report the old ones ending.
+    void newZone() { auras.clear(); casts.clear(); }
 
     void cast(uint64_t t, const std::string& kind, bool running, int64_t pet = 0) {
         if (!pet) classSeen(classStat(kind));
@@ -140,7 +142,7 @@ private:
     // Fits how hard this character hits: an overall scale plus how the other stats compare with the main one.
     void vote(int w, const std::vector<Cand>& c, double lb) {
         std::map<int, double> v;
-        for (auto& x : c) if (!SPELLS[x.step].dyn) { double g = 1.0 / (1 + x.time); double& o = v[x.step]; o = std::max(o, g); }
+        for (auto& x : c) if (!SPELLS[x.step].dyn && SPELLS[x.step].stacks == 1) { double g = 1.0 / (1 + x.time); double& o = v[x.step]; o = std::max(o, g); }
         if (v.empty()) return;
         auto& q = votes[w]; q.push_back({lb, v}); if (q.size() > 200) q.pop_front();
         if (q.size() < 4 || (q.size() > 30 && ++since[w] < 20)) return;
@@ -176,13 +178,16 @@ private:
         }
         auto off = [&](size_t i, int k) {                    // distance from the formula, in log units
             return SPELLS[k].dyn ? (ref[i] > 0 ? lb[i] - std::log(ref[i]) : 0) : lb[i] - scale[b[i].heal] - std::log(expected(SPELLS[k])); };
+        auto miss = [&](size_t i, int k, double usual) {     // signed distance from the usual size, at the best fitting stack count
+            double m = off(i, k) - usual, best = m; for (int s = 2; s <= SPELLS[k].stacks; s++) if (double q = m - std::log(s); std::fabs(q) < std::fabs(best)) best = q;
+            return best; };
         auto price = [&](size_t i, Cand& x) {
             const SpellStep& s = SPELLS[x.step]; auto l = learnt.find(x.step); bool trained = l != learnt.end() && l->second.n >= 3;
             double cost = x.time;
             if (s.dyn && ref[i] <= 0) cost += 2.5;
             else if (s.dyn && !trained) cost += 1.5;
             else if (known[b[i].heal]) {
-                double d = std::fabs(off(i, x.step) - (trained ? l->second.v : 0)), z = d / (trained ? 0.10 : 0.22);
+                double d = std::fabs(miss(i, x.step, trained ? l->second.v : 0)), z = d / (trained ? 0.10 : 0.22);
                 cost += std::min(z * z / 2, 2 + z);          // buffs move a hit, so big misses cost less than squared
             }
             if (x.once && used.count(x.key)) cost += 5;
@@ -200,7 +205,7 @@ private:
             if (x) {
                 used.insert(x->key);
                 if (bm > 1 && (known[b[bi].heal] || SPELLS[x->step].dyn) && (!SPELLS[x->step].dyn || ref[bi] > 0)) {
-                    Learnt& l = learnt[x->step]; double o = off(bi, x->step);
+                    Learnt& l = learnt[x->step]; double o = l.v + miss(bi, x->step, l.v);
                     if (l.n < 3 || std::fabs(o - l.v) < 0.35) { l.n++; l.v += (o - l.v) / std::min(l.n, 12); }
                     if (!SPELLS[x->step].dyn && !b[bi].pet) critical(l, o, b[bi].crit, b[bi].attack);
                 }

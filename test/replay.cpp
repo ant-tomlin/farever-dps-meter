@@ -12,7 +12,7 @@ int main(int n, char** a) {
         std::vector<std::string> v; std::stringstream s(l); std::string x; while (std::getline(s, x, ',')) v.push_back(x);
         if (v.size() < 3 || !isdigit(v[0][0])) continue;
         uint64_t t = strtoull(v[0].c_str(), 0, 10); last = std::max(last, t);
-        if (v[1] == "me") me = v[2];
+        if (v[1] == "me") { me = v[2]; g.newZone(); }
         if (v[1] == "cast") g.cast(t, v[2], v[3] == "1", v.size() > 4 ? atoll(v[4].c_str()) : 0);
         if (v[1] == "pet") pets.insert(v[2]);
         if (v[1] == "status") g.status(t, v[4], atoll(v[3].c_str()), v[3] == v[2] || v[3] == me, pets.count(v[2]) ? atoll(v[2].c_str()) : 0);
