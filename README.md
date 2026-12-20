@@ -12,7 +12,9 @@ An in-game damage, healing and shielding meter addon for Farever (Windows). Work
 - Pets and summons count toward their owner
 - Last fight or whole session
 
-It shows **your own numbers only**, not your group's. It only reads from the game and never connects to the internet.
+It shows **your own numbers only**, not your group's. Since the Obral Ascent update, the game sends damage to your PC in a new format, and in testing only your own hits arrived. Your teammates' damage never reaches your game, so there is nothing for a meter to read.
+
+The meter only reads from the game and never connects to the internet.
 
 ## Before you install
 
