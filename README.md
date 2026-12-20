@@ -23,7 +23,7 @@ It shows **your own numbers only**, not your group's. It only reads from the gam
 ## Install
 
 1. Close the game.
-2. Download the zip from the Releases page.
+2. Download [farever-meter.zip](https://github.com/ant-tomlin/farever-dps-meter/releases/latest/download/farever-meter.zip). Older versions are on the [Releases page](https://github.com/ant-tomlin/farever-dps-meter/releases).
 3. Put `dinput8.dll` in the folder that contains `Farever.exe`. In Steam: right click Farever, Manage, Browse local files.
 4. Start the game. The meter appears on the left.
 
