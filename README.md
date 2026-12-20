@@ -95,6 +95,10 @@ python3 tools/gen_spells.py data.cdb src/spells_gen.h
 | `src/logs.h` | Picks which old logs to delete |
 | `src/spells_gen.h` | Generated from the game's data |
 
+## Support
+
+The meter is free, and every feature always will be. If it helps you, you can [leave a tip](https://buy.stripe.com/dRm14pa0s4Oj65Z5hS77O00) to support my work on it. Tips are optional and unlock nothing. They do not go to Shiro Games.
+
 ## License
 
 MIT, see `LICENSE`. Uses [MinHook](https://github.com/TsudaKageyu/minhook), see `third_party/MinHook-LICENSE.txt`. Farever and its spell names and data belong to Shiro Games.
