@@ -520,7 +520,7 @@ static DWORD WINAPI boot(void*) {
     g_log = _wfsopen((g_dir + n + L".log").c_str(), L"w", _SH_DENYWR); if (g_raw) g_csv = _wfsopen((g_dir + n + L".csv").c_str(), L"w", _SH_DENYWR);
     g_t0 = GetTickCount64();
     if (g_csv) fputs("ms,type,fields\n", g_csv);
-    logf("farever meter v3");
+    logf("farever meter v3.0.1");
     CreateThread(0, 0, overlay, 0, 0, 0);
     return worker(0);
 }
