@@ -1,5 +1,6 @@
 #include "../src/tracker.h"
 #include "../src/spells.h"
+#include "../src/logs.h"
 #include <cstdio>
 static int bad;
 #define CHECK(c) do { if (!(c)) { bad++; printf("FAIL line %d: %s\n", __LINE__, #c); } } while (0)
@@ -22,6 +23,9 @@ int main() {
     ShieldMeter s; CHECK(s.update(300) == 300); CHECK(s.update(120) == 0); CHECK(s.update(300) == 180); CHECK(s.update(300) == 0); CHECK(s.update(0) == 0);
     t.spell(2, SP_DMG, "Conquer", 50, true); t.spell(1, SP_DMG, "Conquer", 7, false);   // a late name from an older fight
     CHECK(t.fight.spells[SP_DMG]["Conquer"].amount == 50 && t.session.spells[SP_DMG]["Conquer"].amount == 57 && t.session.spells[SP_DMG]["Conquer"].crits == 1);
+    { std::vector<LogFile> f = {{L"20260101-000000.log", 10}, {L"20260101-000000.csv", 10}, {L"20260102-000000.log", 10}, {L"20260103-000000.log", 10}, {L"notes.txt", 999}, {L"my-best-fight00.log", 999}, {L"20260101-000000.txt", 999}};
+      auto d = logsToDelete(f, 2, 1000); CHECK(d.size() == 2 && d[0].substr(0, 15) == L"20260101-000000" && d[1].substr(0, 15) == L"20260101-000000");
+      CHECK(logsToDelete(f, 9, 1000).empty()); CHECK(logsToDelete(f, 9, 15).size() == 3); CHECK(logsToDelete(f, 0, 1000).size() == 4); }
     // Pets act for their owner, and a reused id never keeps its old meaning.
     { Tracker p; p.hero(1, "Alice", true); p.hero(2, "Bob", false);
       CHECK(p.event(1000, 50, 99, 10, false) == Kind::Ignored);

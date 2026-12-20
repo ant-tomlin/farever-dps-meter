@@ -2,6 +2,8 @@
 
 An in-game damage, healing and shielding meter addon for Farever (Windows). Works with Warrior, Rogue, Mage and Priest.
 
+**Works with the Obral Ascent update.**
+
 ![Meter tab](docs/meter.png) ![Spells tab](docs/spells.png)
 
 - Your damage, healing and shielding, in total and per second
@@ -38,7 +40,7 @@ Only one `dinput8.dll` mod can be installed at a time. If that file is already t
 | F10 | Hide or show |
 | F11 | Unlock to drag, press again to lock |
 
-Settings are in `farever-meter\meter.ini`: `x`, `y`, `scale` and `opacity` (percent), and `csv`. Restart the game after editing.
+Settings are in `farever-meter\meter.ini`: `x`, `y`, `scale` and `opacity` (percent), `keep_logs` and `csv`. Restart the game after editing.
 
 ## How accurate is it?
 
@@ -53,6 +55,8 @@ Known limits:
 ## Logs and privacy
 
 Each session writes a `.log` to `farever-meter\logs` with fight summaries and your gear. Logs stay on your computer, but they include **character names, yours and other players'**, so check them before sharing.
+
+Old logs are deleted when the game starts. The newest 20 sessions are kept, up to 50 MB in total. Change `keep_logs` to keep more or fewer sessions. Other files in that folder are never touched, so rename a log to keep it.
 
 `csv=1` also records every event. Turn it on when reporting a wrong spell name.
 
@@ -86,6 +90,7 @@ python3 tools/gen_spells.py data.cdb src/spells_gen.h
 | `src/meter.cpp` | Hook, reading the game, overlay, dinput8 forwarding |
 | `src/tracker.h` | Fights, totals, allies, pets |
 | `src/spells.h` | Works out which spell caused a hit |
+| `src/logs.h` | Picks which old logs to delete |
 | `src/spells_gen.h` | Generated from the game's data |
 
 ## License

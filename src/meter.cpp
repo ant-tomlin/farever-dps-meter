@@ -11,6 +11,7 @@
 #include <cmath>
 #include "tracker.h"
 #include "spells.h"
+#include "logs.h"
 #include "MinHook.h"
 
 // ---------------------------------------------------------------- files
@@ -496,6 +497,13 @@ extern "C" __declspec(dllexport) double meter_test_spell(int kind, const char* n
 #endif
 
 // ---------------------------------------------------------------- startup and dinput8 forwarding
+static void cleanLogs(int keep) {
+    std::vector<LogFile> files; WIN32_FIND_DATAW f; std::wstring dir = g_dir + L"\\logs\\";
+    HANDLE h = FindFirstFileW((dir + L"*").c_str(), &f); if (h == INVALID_HANDLE_VALUE) return;
+    do if (!(f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) files.push_back({f.cFileName, ((uint64_t)f.nFileSizeHigh << 32) | f.nFileSizeLow}); while (FindNextFileW(h, &f));
+    FindClose(h);
+    for (auto& n : logsToDelete(files, keep - 1, 50ull << 20)) DeleteFileW((dir + n).c_str());   // this session makes one more
+}
 static DWORD WINAPI boot(void*) {
     wchar_t p[MAX_PATH]; GetModuleFileNameW(g_dll, p, MAX_PATH); g_dir = p; g_dir = g_dir.substr(0, g_dir.find_last_of(L'\\')) + L"\\farever-meter";
     CreateDirectoryW(g_dir.c_str(), 0); CreateDirectoryW((g_dir + L"\\logs").c_str(), 0);
@@ -504,6 +512,7 @@ static DWORD WINAPI boot(void*) {
     c_opacity = std::clamp((int)GetPrivateProfileIntW(L"meter", L"opacity", 88, ini().c_str()), 20, 100);
     g_tab = GetPrivateProfileIntW(L"meter", L"tab", 0, ini().c_str()) == 1;
     iniSet(L"x", c_x); iniSet(L"y", c_y); iniSet(L"scale", c_scale); iniSet(L"opacity", c_opacity);
+    int keep = std::clamp((int)GetPrivateProfileIntW(L"meter", L"keep_logs", 20, ini().c_str()), 1, 1000); iniSet(L"keep_logs", keep); cleanLogs(keep);
     SYSTEMTIME t; GetLocalTime(&t); wchar_t n[80];
     swprintf(n, 80, L"\\logs\\%04d%02d%02d-%02d%02d%02d", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond);
     g_raw = GetPrivateProfileIntW(L"meter", L"csv", 0, ini().c_str()) == 1; iniSet(L"csv", g_raw);
