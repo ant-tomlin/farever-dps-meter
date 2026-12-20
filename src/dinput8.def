@@ -1,0 +1,7 @@
+LIBRARY dinput8
+EXPORTS
+  DirectInput8Create=px_Create @1
+  DllCanUnloadNow=px_Unload @2
+  DllGetClassObject=px_Class @3
+  DllRegisterServer=px_Reg @4
+  DllUnregisterServer=px_Unreg @5

@@ -1,0 +1,7 @@
+build/
+dist/
+farever-meter/
+*.log
+*.csv
+*.cdb
+__pycache__/
